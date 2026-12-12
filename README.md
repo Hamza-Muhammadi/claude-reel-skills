@@ -23,6 +23,8 @@ Skills work on the Free plan too. The Free plan has message limits, so make one 
 
 ## Use
 
+**Easy install guide:** https://hamza-muhammadi.github.io/claude-reel-skills/
+
 Open a new chat, upload your voiceover and type:
 
 > Make a reel from this voiceover
