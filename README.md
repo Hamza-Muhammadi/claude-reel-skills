@@ -23,7 +23,7 @@ Skills work on the Free plan too. The Free plan has message limits, so make one 
 
 ## Use
 
-**Easy install guide:** https://hamza-muhammadi.github.io/claude-reel-skills/
+**Easy install guide:** https://claude-reel-skills.vercel.app
 
 Open a new chat, upload your voiceover and type:
 
