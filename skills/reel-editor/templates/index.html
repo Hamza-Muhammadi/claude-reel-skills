@@ -1,0 +1,65 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<!-- Reel template: 1080x1920. Edit the BRAND colours and the SCENES list. render(t, frame) draws one frame. -->
+<style>
+@font-face{font-family:Arch;src:url(fonts/ArchivoBlack-Regular.ttf)}
+@font-face{font-family:InterX;font-weight:900;src:url(fonts/Inter-900.woff2)}
+@font-face{font-family:InterX;font-weight:700;src:url(fonts/Inter-700.woff2)}
+@font-face{font-family:Mono;font-weight:700;src:url(fonts/JetBrainsMono-700.woff2)}
+:root{--bg:#06070B;--accent:#FFB627;--accent2:#FF8A1E;--glow2:#2F6BFF;--white:#F5F3EE;--red:#FF4D4D;--green:#3BE38A}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1920px;overflow:hidden;background:var(--bg)}
+#stage{position:absolute;inset:0;overflow:hidden}
+#bgfx{position:absolute;inset:-200px}
+#cam{position:absolute;inset:0;transform-origin:540px 860px}
+#grain{position:absolute;inset:0;width:1080px;height:1920px;opacity:.07;mix-blend-mode:screen;pointer-events:none}
+#vig{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 42%,transparent 50%,rgba(0,0,0,.65));pointer-events:none}
+.ab{position:absolute}.cen{left:0;right:0;text-align:center}
+.H{font-family:Arch;color:var(--white);line-height:.95;letter-spacing:-1px;white-space:nowrap;text-transform:uppercase}
+.gold{background:linear-gradient(100deg,#FFD36B 0%,#FF9A1E 35%,#FFF4CF 50%,#FF9A1E 65%,#FFC24A 100%);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent}
+.glass{position:absolute;background:linear-gradient(160deg,rgba(255,255,255,.10),rgba(255,255,255,.03));border:1.5px solid rgba(255,255,255,.16);border-radius:36px;backdrop-filter:blur(22px);box-shadow:0 30px 80px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.18)}
+.chip{display:inline-flex;align-items:center;gap:10px;padding:10px 22px;border-radius:14px;font-family:InterX;font-weight:900;font-size:30px;text-transform:uppercase}
+#cap{position:absolute;left:60px;right:60px;text-align:center;font-family:InterX;font-weight:900;font-size:66px;line-height:1.1;text-transform:uppercase;color:#fff}
+#cap span{display:inline-block;margin:0 10px;text-shadow:0 5px 0 rgba(0,0,0,.55),0 0 28px rgba(0,0,0,.6)}
+</style></head>
+<body><div id="stage"><div id="bgfx"></div><div id="cam"><div id="root"></div></div><div id="cap"></div>
+<canvas id="grain" width="540" height="960"></canvas><div id="vig"></div>
+<div class="ab" style="left:70px;top:238px;font-family:InterX;font-weight:700;font-size:28px;color:rgba(255,255,255,.75)">@your.handle</div></div>
+<script>
+let W=[],CL={};
+const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
+const eo=x=>1-Math.pow(1-cl(x),3);
+const eb=x=>{x=cl(x);const c1=1.7,c3=c1+1;return 1+c3*Math.pow(x-1,3)+c1*Math.pow(x-1,2)};
+function rng(s){s=Math.abs(Math.floor(s))%2147483646+1;return()=>{s=s*16807%2147483647;return s/2147483647}}
+const pop=(t,d,dur=.28)=>t<d?'opacity:0;transform:scale(.6)':`opacity:${cl((t-d)/dur*3)};transform:scale(${.6+.4*eb((t-d)/dur)})`;
+const bin=(t,d,dur=.35)=>{if(t<d)return 'opacity:0';const p=eo((t-d)/dur);return `opacity:${cl(p*1.6)};filter:blur(${(1-p)*14}px);transform:translateY(${(1-p)*30}px)`};
+// Headline: letters blur in one by one. opt: y, gold, glow
+function H(txt,t,d,size,o={}){const letters=[...txt].map((ch,i)=>{const dd=d+i*.035;if(t<dd)return `<span style="display:inline-block;opacity:0">${ch==' '?'&nbsp;':ch}</span>`;const p=eo((t-dd)/.32);
+ return `<span class="${o.gold?'gold':''}" style="display:inline-block;${o.gold?`background-position:${(t*40)%300}% 0;`:''}opacity:${cl(p*1.5)};filter:blur(${(1-p)*10}px);transform:translateY(${(1-p)*50}px) scale(${1.2-.2*p})">${ch==' '?'&nbsp;':ch}</span>`}).join('');
+ return `<div class="ab cen" style="top:${o.y}px"><div class="H" style="font-size:${size}px;${o.glow?'text-shadow:0 0 40px rgba(255,150,40,.55)':'text-shadow:0 10px 30px rgba(0,0,0,.6)'}">${letters}</div></div>`}
+// Video clip from frames in c/<name>/0001.jpg ... (extract with ffmpeg fps=30)
+function clip(name,lt,style=''){const c=CL[name];if(!c)return '';const f=1+Math.min(c.n-1,Math.max(0,Math.floor(lt*30)));return `<div class="ab" style="overflow:hidden;${style}"><img src="c/${name}/${String(f).padStart(4,'0')}.jpg" style="width:100%;height:100%;object-fit:cover"></div>`}
+
+// ===== SCENES: [start seconds, captionY or null, (t, localT) => html] =====
+const SC=[
+[0,1150,(t,l)=>`${H('YOUR HOOK HERE',t,0,88,{y:420,gold:true,glow:true})}`],
+[3,1150,(t,l)=>`<div class="glass" style="left:190px;top:360px;width:700px;height:700px;padding:14px;${pop(t,3)}">${clip('demo',l,'left:14px;top:14px;right:14px;bottom:14px;border-radius:26px')}</div>`],
+[8,null,(t,l)=>`${H('COMMENT',t,8,100,{y:420})}<div class="ab cen H gold" style="top:540px;font-size:160px;${pop(t,8.4)}">KEYWORD</div>`]
+];
+
+function captions(t,y){const el=document.getElementById('cap');if(y==null){el.innerHTML='';return}
+ const G=[];let cur=[];W.forEach(w=>{cur.push(w);if(cur.length==3||/[,.?!]$/.test(w[1])){G.push(cur);cur=[]}});if(cur.length)G.push(cur);
+ let g=null;for(const gg of G)if(t>=gg[0][0]-.05)g=gg;
+ if(!g||t>g[g.length-1][0]+1.2){el.innerHTML='';return}
+ const act=g.filter(w=>t>=w[0]).pop();el.style.top=y+'px';
+ el.innerHTML=g.map(w=>{const on=t>=w[0],a=w===act;return `<span style="opacity:${on?1:0};color:${a?'var(--accent)':'#fff'};transform:scale(${a?1.12-.12*eb((t-w[0])/.16):1})">${w[1].replace(/[,.]/g,'')}</span>`}).join('')}
+const g=document.getElementById('grain').getContext('2d'),img=g.createImageData(540,960);
+function grain(f){const r=rng(1+(f%7)*7919);for(let i=0;i<img.data.length;i+=4){const v=r()*255;img.data[i]=img.data[i+1]=img.data[i+2]=v;img.data[i+3]=255}g.putImageData(img,0,0)}
+window.render=function(t,f){W=window.WORDS||[];CL=window.CLIPS||{};
+ const x1=30+Math.sin(t*.35)*12,y1=25+Math.cos(t*.3)*8,x2=72+Math.cos(t*.27)*10,y2=60+Math.sin(t*.33)*10;
+ document.getElementById('bgfx').style.background=`radial-gradient(circle at ${x1}% ${y1}%,rgba(255,130,30,.32),transparent 32%),radial-gradient(circle at ${x2}% ${y2}%,rgba(47,107,255,.30),transparent 34%),#06070B`;
+ let i=0;for(let k=0;k<SC.length;k++)if(t>=SC[k][0])i=k;const [st,capY,fn]=SC[i];
+ document.getElementById('root').innerHTML=fn(t,t-st);
+ const z=1+.04*Math.max(0,1-(t-st)/.18);document.getElementById('cam').style.transform=`scale(${z})`;
+ captions(t,capY);grain(f)};
+</script></body></html>
